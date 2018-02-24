@@ -1,6 +1,9 @@
 # GoBoy
 GameBoy Emulator
 
+## Build Status ##
+[![Build Status](?https://travis-ci.org/mukkid/GoBoy.svg?branch=master)](https://travis-ci.org/mukkid/GoBoy/)
+
 Documents:
 
 http://marc.rawer.de/Gameboy/Docs/GBCPUman.pdf
