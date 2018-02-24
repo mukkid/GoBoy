@@ -1,9 +1,6 @@
 dist: trusty
 language: go
 compiler: go
-addons:
-    apt:
-        packages:
 before_script:
 script: make test
 
