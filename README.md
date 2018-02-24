@@ -2,7 +2,7 @@
 GameBoy Emulator
 
 ## Build Status ##
-[![Build Status](?https://travis-ci.org/mukkid/GoBoy.svg?branch=testing-ci)](https://travis-ci.org/mukkid/GoBoy/)
+[![Build Status](https://travis-ci.org/mukkid/GoBoy.svg?branch=testing-ci)](https://travis-ci.org/mukkid/GoBoy/)
 
 Documents:
 
