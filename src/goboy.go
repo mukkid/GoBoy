@@ -9,27 +9,27 @@ type Register struct {
     regs [6]uint16
 }
 
-func (r *Register) GetA() uint8 {
+func (r *Register) getA() uint8 {
     return uint8(r.regs[0] >> 8)
 }
 
-func (r *Register) GetF() uint8 {
+func (r *Register) getF() uint8 {
     return uint8(r.regs[0])
 }
 
-func (r *Register) GetB() uint8 {
+func (r *Register) getB() uint8 {
     return uint8(r.regs[1] >> 8)
 }
 
-func (r *Register) GetC() uint8 {
+func (r *Register) getC() uint8 {
     return uint8(r.regs[1])
 }
 
-func (r *Register) GetD() uint8 {
+func (r *Register) getD() uint8 {
     return uint8(r.regs[2] >> 8)
 }
 
-func (r *Register) GetE() uint8 {
+func (r *Register) getE() uint8 {
     return uint8(r.regs[2])
 }
 
@@ -49,18 +49,18 @@ func (r *Register) getPC() uint16 {
     return r.regs[5]
 }
 
-func (r *Register) GetAF() uint16 {
+func (r *Register) getAF() uint16 {
     return r.regs[0]
 }
 
-func (r *Register) GetBC() uint16 {
+func (r *Register) getBC() uint16 {
     return r.regs[1]
 }
 
-func (r *Register) GetDE() uint16 {
+func (r *Register) getDE() uint16 {
     return r.regs[2]
 }
 
-func (r *Register) GetHL() uint16 {
+func (r *Register) getHL() uint16 {
     return r.regs[3]
 }
