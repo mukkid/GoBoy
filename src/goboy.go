@@ -41,21 +41,13 @@ func (r *Register) set16Reg(id Reg16ID, value uint16) {
     r.regs[id] = value
 }
 
-func (r *Register) getHighByte(id Reg16ID) uint8 {
-    return uint8(r.get16Reg(id) >> 8)
-}
-
-func (r *Register) getLowByte(id Reg16ID) uint8 {
-    return uint8(r.get16Reg(id))
-}
-
 func (r *Register) get8Reg(id Reg8ID) uint8 {
-    block := Reg16ID(id / 2)  // block is the index of the 16bit version
+    block := id / 2  // block is the index of the 16bit version
     end := id % 2  // end indicates the high (0) or low (1) byte of the 16bit register
     if end == 0 {
-        return r.getHighByte(block)
+        return uint8(r.regs[block] >> 8)
     } else {
-        return r.getLowByte(block)
+        return uint8(r.regs[block])
     }
 }
 
