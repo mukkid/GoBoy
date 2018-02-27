@@ -21,7 +21,7 @@ func (r *GBROM) readRAM(addr uint16) uint8 {
     return 0;
 }
 
-func (r *GBROM) writeRAM(addr uint16) {
+func (r *GBROM) writeRAM(addr uint16, data uint8) {
     /*
      * ROM-only cartrdiges have no RAM
      * TODO: fault
