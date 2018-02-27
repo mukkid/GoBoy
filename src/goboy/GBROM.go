@@ -16,7 +16,7 @@ func (r *GBROM) readROM(addr uint16) uint8 {
 func (r *GBROM) readRAM(addr uint16) uint8 {
     /*
      * ROM-only cartrdiges have no RAM
-     * RODO: fault
+     * TODO: fault
      */
     return 0;
 }
@@ -24,7 +24,7 @@ func (r *GBROM) readRAM(addr uint16) uint8 {
 func (r *GBROM) writeRAM(addr uint16) {
     /*
      * ROM-only cartrdiges have no RAM
-     * RODO: fault
+     * TODO: fault
      */
     return;
 }
