@@ -110,7 +110,7 @@ func (m *GBMem) write(addr uint16, value uint8) {
         /* VRAM */
     } else if (addr >= 0xa000 && addr < 0xc000) {
         /* SRAM External RAM in cartridge, often battery buffered */
-        m.writeRAM(addr, value)
+        m.cartridge.writeRAM(addr, value)
     } else if (addr >= 0xc000 && addr < 0xd000) {
         /* WRAM0 Work RAM */
     } else if (addr >= 0xd000 && addr < 0xe000) {
