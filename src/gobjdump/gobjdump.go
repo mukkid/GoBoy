@@ -24,13 +24,13 @@ type Z80AsmError struct {
 func (e *Z80AsmError) Error() string {
     switch e.errorType {
     case Z80AsmErrorIllegalInstruction:
-        return "Error: Illegal Instruction"
+        return "Illegal Instruction"
     case Z80AsmErrorUnimplementedInstruction:
-        return "Error: Unimplemented Instruction"
+        return "Unimplemented Instruction"
     case Z80AsmErrorMalformedInstruction:
-        return "Error: Malformed Instruction"
+        return "Malformed Instruction"
     default:
-        return "Error: Unknown"
+        return "Unknown"
     }
 }
 
@@ -728,6 +728,8 @@ func decodePrefixED(r *bufio.Reader, instruction *[]uint8, mnemonic *[]string) e
             default:
                 err = &Z80AsmError{errorType: Z80AsmErrorIllegalInstruction}
             }
+        default:
+            err = &Z80AsmError{errorType: Z80AsmErrorIllegalInstruction}
         }
     case 0xc0:
         err = &Z80AsmError{errorType: Z80AsmErrorIllegalInstruction}
@@ -987,7 +989,7 @@ func decodeInstruction(r *bufio.Reader) ([]uint8, []string, error) {
                     err = decodePrefixCB(r, &instruction, &mnemonic)
                 case 0x10:
                     /* out n, a */
-                    err = decodeOUT_n_A(r, &instruction, &mnemonic)
+                    err = &Z80AsmError{errorType: Z80AsmErrorIllegalInstruction}
                 case 0x18:
                     /* in a, n */
                     err = decodeIN_a_n(r, &instruction, &mnemonic)
@@ -1041,8 +1043,8 @@ func decodeInstruction(r *bufio.Reader) ([]uint8, []string, error) {
     return instruction, mnemonic, err
 }
 
-func disassemblerLoop(r *bufio.Reader) int {
-    var addr uint32 = 0x0
+func disassemblerLoop(r *bufio.Reader, base uint32) int {
+    var addr uint32 = base
     for instruction, mnemonic, err := decodeInstruction(r);
         len(instruction) != 0;
         instruction, mnemonic, err = decodeInstruction(r) {
@@ -1051,9 +1053,14 @@ func disassemblerLoop(r *bufio.Reader) int {
         hex.Encode(instructionHex, instruction)
 
         if err != nil {
-            fmt.Printf("%s\n", err.Error())
-            fmt.Printf("0x%016x: %-12s\n", addr, instructionHex)
-            return 1
+            fmt.Printf("0x%016x: %-12s %-6s\n", addr, instructionHex, err.Error())
+            if err.(*Z80AsmError).errorType != Z80AsmErrorIllegalInstruction &&
+               err.(*Z80AsmError).errorType != Z80AsmErrorUnimplementedInstruction {
+                return 1
+            } else {
+                addr += uint32(len(instruction))
+                continue
+            }
         }
 
         /* format - addr: <instruction bytes> <instruction mnemonic> */

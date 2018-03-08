@@ -9,8 +9,9 @@ OBJECTS 	:= $(patsubst $(BASE)/%.go,$(OBJ)/%.o, $(SRCFILES))
 
 all: | $(BIN)
 	go install ./src/goboy
-	go build -o $(BIN)/gobjdump ./src/gobjdump
 	go get "github.com/stretchr/testify/assert"
+	go get "github.com/pborman/getopt/v2"
+	go build -o $(BIN)/gobjdump ./src/gobjdump
 
 .PHONY: test
 test: all
