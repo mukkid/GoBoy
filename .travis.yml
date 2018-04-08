@@ -2,7 +2,10 @@ dist: trusty
 language: go
 compiler: go
 before_script:
-script: make test
+  - go get github.com/mattn/goveralls
+script:
+  - make test
+  - $GOPATH/bin/goveralls -service=travis-ci
 addons:
   apt:
     packages:
