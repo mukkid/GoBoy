@@ -2,12 +2,11 @@ package main
 
 import (
 	"flag"
-	"fmt"
 	"image"
 	"log"
 
-	"github.com/hajimehoshi/ebiten"
-	"github.com/hajimehoshi/ebiten/ebitenutil"
+	"github.com/faiface/pixel"
+	"github.com/faiface/pixel/pixelgl"
 )
 
 // 256x256 is written to in total but only 160x144 is visible.
@@ -17,15 +16,6 @@ const (
 	visibleWidth  = 160
 	visibleHeight = 144
 )
-
-var keyNames = map[ebiten.Key]string{
-	ebiten.KeyDown:    "Down",
-	ebiten.KeyLeft:    "Left",
-	ebiten.KeyRight:   "Right",
-	ebiten.KeyUp:      "Up",
-	ebiten.KeySpace:   "Space",
-	ebiten.KeyControl: "Ctrl",
-}
 
 // global emulation state
 var Gb *GameBoy
@@ -55,20 +45,11 @@ func update(screen *ebiten.Image) error {
 	if ebiten.IsRunningSlowly() {
 		return nil
 	}
-
-	str := fmt.Sprintf("FPS: %f, Keys: %v", ebiten.CurrentFPS(), pressed)
-	ebitenutil.DebugPrint(screen, str)
-
-	// VBLANK hack to get past hang. In the future, VBLANK needs to be implemented properly
-	Gb.mainMemory.ioregs[0x44] += 1
-	if Gb.mainMemory.ioregs[0x44] > 0x99 {
-		Gb.mainMemory.ioregs[0x44] = 0
+	win, err := pixelgl.NewWindow(cfg)
+	if err != nil {
+		panic(err)
 	}
 
-	return nil
-}
-
-func main() {
 	// init gameboy
 	Gb = &GameBoy{
 		Register:         &Register{},
@@ -83,8 +64,6 @@ func main() {
 	if *rom_path != "" {
 		Gb.mainMemory.cartridge.loadROMFromFile(*rom_path)
 	}
-	fmt.Println(Gb.rom)
-	fmt.Println(Gb.regs)
 
 	// Initialize joypad values
 	Gb.mainMemory.ioregs[0] = 0xff;
@@ -96,8 +75,28 @@ func main() {
 		}
 	}()
 
-	// setup update loop
-	if err := ebiten.Run(update, screenWidth, screenHeight, 2, "GoBoy"); err != nil {
-		log.Fatal(err)
+	clock := time.Now()
+	var tick time.Time
+	for !win.Closed() {
+		Gb.handleInterrupts()
+		Gb.Step()
+
+		// Enfore refresh rate of 60hz
+		tick = time.Now()
+		if tick.Sub(clock) > time.Duration(16660000) {
+			win.Clear(color.RGBA{R: 0x00, G: 0x00, B: 0x00, A: 0xff})
+			mat := pixel.IM.Scaled(pixel.ZV, 3)
+			mat = mat.Moved(win.Bounds().Center())
+			// Sprite needs to be contructed from the tilemap
+			sprite := pixel.NewSprite(pixel.Picture(d), pixel.R(0, 0, 160, 144))
+			sprite.Draw(win, mat)
+
+			win.Update()
+			clock = tick
+		}
 	}
+}
+
+func main() {
+	pixelgl.Run(run)
 }
